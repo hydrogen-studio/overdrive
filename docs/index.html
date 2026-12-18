@@ -18,10 +18,10 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 .note{border-left:3px solid var(--hot);padding:4px 18px;color:var(--dim);margin-top:24px}footer{padding:64px 0 40px;color:var(--dim)}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 </style></head><body><div class="w">
-<nav><b>Over<i>drive</i></b><a href="https://github.com/YOUR-NAME/overdrive">GitHub</a></nav>
+<nav><b>Over<i>drive</i></b><a href="https://github.com/hydrogen-studio/overdrive">GitHub</a></nav>
 <div class="hero"><div><h1>Pick the app. Give it everything.</h1>
 <p class="l">Overdrive is a small program that runs on your computer and opens in your browser. Choose the game, editor or render that matters right now and it gets top priority, while everything else steps aside.</p>
-<a class="btn" href="#install">Install in 1 minute</a><a class="btn g" href="https://github.com/YOUR-NAME/overdrive">View source</a></div>
+<a class="btn" href="#install">Install in 1 minute</a><a class="btn g" href="https://github.com/hydrogen-studio/overdrive">View source</a></div>
 <div class="mock" aria-label="Overdrive app list"><div class="row"><span>chrome.exe</span><span>3.1% · 1.2 GB</span></div><div class="row sel"><span>blender</span><span>64% · 3.4 GB</span></div><div class="row"><span>Spotify</span><span>0.8% · 310 MB</span></div><div class="row"><span>OneDrive</span><span>1.9% · 190 MB</span></div><div class="go">Boost blender</div></div></div>
 <dl><dt>Choose from your browser</dt><dd>Every running app is listed with live CPU and memory. Click one, press Boost.</dd>
 <dt>Three levels</dt><dd>Boost raises priority. Focus also slows busy background apps. Max can pause them and switch on the performance power mode.</dd>
@@ -32,7 +32,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 <pre id="c"></pre><div class="note">Raising priority above normal needs administrator rights (sudo on Linux and macOS). Without them Overdrive still slows background apps for you.</div>
 <footer>Overdrive is free and open source under the MIT license.</footer></div>
 <script>
-const C={w:"git clone https://github.com/YOUR-NAME/overdrive\ncd overdrive\n:: right-click run.bat > Run as administrator\nrun.bat",l:"git clone https://github.com/YOUR-NAME/overdrive\ncd overdrive\nsudo bash run.sh",m:"git clone https://github.com/YOUR-NAME/overdrive\ncd overdrive\nsudo bash run.sh"};
+const C={w:"git clone https://github.com/hydrogen-studio/overdrive\ncd overdrive\n:: right-click run.bat > Run as administrator\nrun.bat",l:"git clone https://github.com/hydrogen-studio/overdrive\ncd overdrive\nsudo bash run.sh",m:"git clone https://github.com/hydrogen-studio/overdrive\ncd overdrive\nsudo bash run.sh"};
 const set=k=>{document.getElementById("c").textContent=C[k];document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===k))};
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>set(b.dataset.t));
 set(/Win/.test(navigator.platform)?"w":/Mac/.test(navigator.platform)?"m":"l");
