@@ -31,7 +31,7 @@ Overdrive is a tiny local server plus a browser dashboard. It lists every runnin
 ## Quick start
 
 ```bash
-git clone https://github.com/YOUR-NAME/overdrive
+git clone https://github.com/hydrogen-studio/overdrive
 cd overdrive
 ```
 
