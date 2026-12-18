@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overdrive: give one app all of your PC</title>
+<meta name="description" content="Pick a running app in your browser and Overdrive gives it top priority. Windows, Linux and macOS.">
+<style>
+:root{--ink:#0c1626;--panel:#121f33;--line:#223652;--tx:#e4ecf7;--dim:#8da2bd;--ac:#4cc9f0;--hot:#ffb84d;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--tx);font:17px/1.6 Bahnschrift,"Avenir Next","Segoe UI",system-ui,sans-serif}
+.w{max-width:1040px;margin:auto;padding:0 24px}nav{display:flex;justify-content:space-between;padding:20px 0}nav b{font-size:20px}nav b i{color:var(--ac);font-style:normal}a{color:var(--ac)}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center;padding:56px 0 72px}@media(max-width:820px){.hero{grid-template-columns:1fr}}
+h1{font-size:clamp(38px,6vw,64px);line-height:1.05;margin:0 0 20px;letter-spacing:-.02em}p.l{color:var(--dim);max-width:46ch}
+.btn{display:inline-block;background:var(--ac);color:#04121f;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none;margin:8px 10px 0 0}.btn.g{background:none;color:var(--tx);border:1px solid var(--line)}
+.mock{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}.mock .row{display:flex;justify-content:space-between;padding:9px 10px;border-top:1px solid var(--line);font-size:15px}
+.mock .row:first-of-type{border:0}.mock .row span:last-child{color:var(--dim)}.mock .sel{background:#1b3a5a;border-radius:6px;box-shadow:inset 3px 0 var(--hot)}
+.mock .go{margin-top:14px;background:var(--hot);color:#241500;text-align:center;font-weight:700;border-radius:8px;padding:11px}
+dl{display:grid;grid-template-columns:240px 1fr;gap:0 40px;margin:0}@media(max-width:700px){dl{grid-template-columns:1fr}}dt{font-weight:700;padding-top:18px;border-top:1px solid var(--line)}dd{margin:0;padding:18px 0;border-top:1px solid var(--line);color:var(--dim)}
+h2{font-size:32px;margin:80px 0 24px;letter-spacing:-.01em}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button{font:inherit;background:none;border:1px solid var(--line);color:var(--tx);padding:8px 18px;border-radius:7px;cursor:pointer}.tabs button[aria-selected=true]{background:var(--ac);color:#04121f;border-color:var(--ac);font-weight:700}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;overflow:auto;font-size:14px;margin:0}
+.note{border-left:3px solid var(--hot);padding:4px 18px;color:var(--dim);margin-top:24px}footer{padding:64px 0 40px;color:var(--dim)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style></head><body><div class="w">
+<nav><b>Over<i>drive</i></b><a href="https://github.com/YOUR-NAME/overdrive">GitHub</a></nav>
+<div class="hero"><div><h1>Pick the app. Give it everything.</h1>
+<p class="l">Overdrive is a small program that runs on your computer and opens in your browser. Choose the game, editor or render that matters right now and it gets top priority, while everything else steps aside.</p>
+<a class="btn" href="#install">Install in 1 minute</a><a class="btn g" href="https://github.com/YOUR-NAME/overdrive">View source</a></div>
+<div class="mock" aria-label="Overdrive app list"><div class="row"><span>chrome.exe</span><span>3.1% · 1.2 GB</span></div><div class="row sel"><span>blender</span><span>64% · 3.4 GB</span></div><div class="row"><span>Spotify</span><span>0.8% · 310 MB</span></div><div class="row"><span>OneDrive</span><span>1.9% · 190 MB</span></div><div class="go">Boost blender</div></div></div>
+<dl><dt>Choose from your browser</dt><dd>Every running app is listed with live CPU and memory. Click one, press Boost.</dd>
+<dt>Three levels</dt><dd>Boost raises priority. Focus also slows busy background apps. Max can pause them and switch on the performance power mode.</dd>
+<dt>Always reversible</dt><dd>Restore with one click. Overdrive also restores on its own when the app closes or when you quit Overdrive.</dd>
+<dt>Windows, Linux, macOS</dt><dd>Same dashboard everywhere. Overdrive uses each system’s own tools for priority, disk access, CPU cores, power and sleep.</dd>
+<dt>Private</dt><dd>Listens on your computer only, protected by a one-time token. No account, no network, no tracking.</dd></dl>
+<h2 id="install">Install</h2><div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="w">Windows</button><button role="tab" aria-selected="false" data-t="l">Linux</button><button role="tab" aria-selected="false" data-t="m">macOS</button></div>
+<pre id="c"></pre><div class="note">Raising priority above normal needs administrator rights (sudo on Linux and macOS). Without them Overdrive still slows background apps for you.</div>
+<footer>Overdrive is free and open source under the MIT license.</footer></div>
+<script>
+const C={w:"git clone https://github.com/YOUR-NAME/overdrive\ncd overdrive\n:: right-click run.bat > Run as administrator\nrun.bat",l:"git clone https://github.com/YOUR-NAME/overdrive\ncd overdrive\nsudo bash run.sh",m:"git clone https://github.com/YOUR-NAME/overdrive\ncd overdrive\nsudo bash run.sh"};
+const set=k=>{document.getElementById("c").textContent=C[k];document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===k))};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>set(b.dataset.t));
+set(/Win/.test(navigator.platform)?"w":/Mac/.test(navigator.platform)?"m":"l");
+</script></body></html>
