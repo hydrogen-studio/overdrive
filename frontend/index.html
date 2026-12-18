@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overdrive</title>
+<style>
+:root{--ink:#0c1626;--panel:#121f33;--line:#223652;--tx:#e4ecf7;--dim:#8da2bd;--ac:#4cc9f0;--hot:#ffb84d;--ok:#5be49b;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--tx);font:15px/1.45 Bahnschrift,"Avenir Next","Segoe UI",system-ui,sans-serif}
+header{display:flex;gap:12px;align-items:center;padding:16px 24px;border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0;letter-spacing:.02em;margin-right:auto}h1 b{color:var(--ac)}
+.chip{border:1px solid var(--line);border-radius:99px;padding:3px 12px;color:var(--dim);font-size:13px}.chip.on{color:var(--ok);border-color:var(--ok)}
+main{display:grid;grid-template-columns:280px 1fr 340px;gap:16px;padding:16px 24px;max-width:1500px;margin:auto}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+h2{font-size:14px;margin:0 0 12px;color:var(--dim);font-weight:600}
+.big{font-size:44px;font-weight:700;line-height:1}.big small{font-size:18px;color:var(--dim)}
+svg.sp{width:100%;height:60px;margin:10px 0}.sp polyline{fill:none;stroke:var(--ac);stroke-width:2}
+.bar{height:6px;background:#0c1626;border-radius:3px;overflow:hidden;margin:4px 0 8px}.bar i{display:block;height:100%;background:var(--ac)}
+.cores{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px;margin-top:8px}.cores div{height:34px;background:#0c1626;border-radius:3px;position:relative;overflow:hidden}
+.cores i{position:absolute;bottom:0;left:0;right:0;background:var(--ac);opacity:.8}
+input[type=search]{width:100%;background:var(--ink);border:1px solid var(--line);border-radius:6px;color:var(--tx);padding:9px 12px;margin-bottom:10px;font:inherit}
+.tbl{max-height:560px;overflow:auto}table{width:100%;border-collapse:collapse}th{position:sticky;top:0;background:var(--panel);text-align:left;color:var(--dim);font-weight:500;padding:6px 8px;cursor:pointer}
+td{padding:7px 8px;border-top:1px solid var(--line)}tr.r{cursor:pointer}tr.r:hover{background:#17294299}tr.sel{background:#1b3a5a}tr.boost td:first-child{box-shadow:inset 3px 0 var(--hot)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+button{font:inherit;border:0;border-radius:7px;padding:10px 16px;cursor:pointer;background:var(--ac);color:#04121f;font-weight:700}
+button.ghost{background:none;border:1px solid var(--line);color:var(--tx);font-weight:500}button.hot{background:var(--hot)}button:disabled{opacity:.4;cursor:default}
+.seg{display:flex;gap:6px;margin:10px 0}.seg button{flex:1;padding:7px}
+label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}label small{display:block;color:var(--dim)}
+.target{font-size:22px;font-weight:700;margin:2px 0 4px;word-break:break-all}.empty{color:var(--dim)}
+ul{padding-left:18px;color:var(--dim)}#log{font:12px ui-monospace,monospace;color:var(--dim);max-height:130px;overflow:auto;margin-top:14px}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style></head><body>
+<header><h1>Over<b>drive</b></h1><span class="chip" id="os"></span><span class="chip" id="adm"></span></header>
+<main>
+<section><h2>System</h2><div class="big"><span id="cpu">0</span><small>% CPU</small></div>
+<svg class="sp" viewBox="0 0 120 40" preserveAspectRatio="none"><polyline id="line"/></svg>
+<div>Memory <span id="ramt" class="empty"></span></div><div class="bar"><i id="ram"></i></div>
+<div id="batt" class="empty"></div><h2 style="margin-top:14px">Cores</h2><div class="cores" id="cores"></div></section>
+<section><h2>Running apps — pick one</h2><input type="search" id="q" placeholder="Search apps…" aria-label="Search apps">
+<div class="tbl"><table><thead><tr><th data-k="name">App</th><th data-k="count">Procs</th><th data-k="cpu" class="n">CPU</th><th data-k="mem" class="n">Memory</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section id="panel"></section>
+</main>
+<main style="padding-top:0"><section style="grid-column:1/-1"><h2>Activity</h2><div id="log"></div></section></main>
+<script>
+const T="__TOKEN__",$=s=>document.querySelector(s);
+let S,sel=null,hist=[],sort="cpu",q="",pk="",opt={trim:1,freeze:0,power:0,awake:1};
+const PRE={Boost:{trim:0,freeze:0,power:0,awake:0},Focus:{trim:1,freeze:0,power:0,awake:1},Max:{trim:1,freeze:1,power:1,awake:1}};
+const fmt=b=>b>1e9?(b/1e9).toFixed(1)+" GB":(b/1e6).toFixed(0)+" MB";
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const api=async(p,b)=>(await fetch(p,{method:b?"POST":"GET",headers:{"X-Token":T,"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined})).json();
+const mmss=s=>{s=Math.floor(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+async function tick(){try{S=await api("/api/state")}catch(e){return}
+ hist=[...hist,S.sys.cpu].slice(-60);render()}
+function render(){const y=S.sys;
+ $("#os").textContent=({Darwin:"macOS"}[S.os]||S.os)+" · "+S.cores+" cores";
+ const a=$("#adm");a.textContent=S.admin?"Administrator":"Standard user";a.className="chip"+(S.admin?" on":"");
+ $("#cpu").textContent=y.cpu.toFixed(0);
+ $("#line").setAttribute("points",hist.map((v,i)=>`${i*2},${40-v*.38}`).join(" "));
+ $("#ram").style.width=y.ram+"%";$("#ramt").textContent=fmt(y.used)+" of "+fmt(y.total);
+ $("#batt").textContent=y.bat!=null?"Battery "+y.bat.toFixed(0)+"%":"";
+ $("#cores").innerHTML=y.per.map(v=>`<div title="${v}%"><i style="height:${v}%"></i></div>`).join("");
+ let apps=S.apps.filter(a=>a.name.toLowerCase().includes(q));
+ apps.sort((a,b)=>sort==="name"?a.name.localeCompare(b.name):b[sort]-a[sort]);
+ const bn=S.session&&S.session.name;
+ $("#rows").innerHTML=apps.slice(0,150).map(a=>`<tr class="r ${a.name===sel?"sel":""} ${a.name===bn?"boost":""}" data-n="${esc(a.name)}"><td>${esc(a.name)}</td><td>${a.count}</td><td class="n">${a.cpu.toFixed(1)}%</td><td class="n">${fmt(a.mem)}</td></tr>`).join("");
+ $("#log").innerHTML=S.log.slice().reverse().map(l=>`${l.t}  ${esc(l.m)}`).join("<br>")||"Nothing yet.";
+ const k=S.session?"s:"+S.session.name:"n";if(k!==pk){pk=k;panel()}else if(S.session){$("#lc").textContent=S.session.cpu.toFixed(1)+"%";$("#lm").textContent=fmt(S.session.mem);$("#lt").textContent=mmss(Date.now()/1000-S.session.since)}}
+function panel(){const p=$("#panel"),s=S.session;
+ if(s){p.innerHTML=`<h2>Boost active</h2><div class="target" style="color:var(--hot)">${esc(s.name)}</div><div class="empty">Running at full speed for <b id="lt"></b></div>
+ <div style="display:flex;gap:24px;margin:12px 0"><div><div class="big" id="lc" style="font-size:28px"></div>CPU</div><div><div class="big" id="lm" style="font-size:28px"></div>Memory</div></div>
+ <ul>${s.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><button class="hot" id="rest">Restore normal</button>
+ <p class="empty">Overdrive restores everything automatically when the app closes.</p>`;
+ $("#rest").onclick=async()=>{await api("/api/restore",{});tick()};return}
+ if(!sel){p.innerHTML=`<h2>Boost</h2><p class="empty">Pick an app from the list. Overdrive will give it top CPU priority and disk access.</p>`;return}
+ const g=S.apps.find(a=>a.name===sel)||{pids:[],protected:0};
+ p.innerHTML=`<h2>Boost this app</h2><div class="target">${esc(sel)}</div><div class="empty">${g.count||0} process(es)</div>
+ <div class="seg">${Object.keys(PRE).map(n=>`<button class="ghost" data-p="${n}">${n}</button>`).join("")}</div>
+ ${[["trim","Slow down background apps","Lowers priority of busy apps"],["freeze","Freeze background hogs","Pauses busy apps, resumes later"],["power","Performance power mode","Windows and Linux"],["awake","Keep PC awake","No sleep while boosting"]].map(([k,t,d])=>`<label><input type="checkbox" data-o="${k}" ${opt[k]?"checked":""}><span>${t}<small>${d}</small></span></label>`).join("")}
+ <div style="display:flex;gap:8px;margin-top:14px"><button id="go" style="flex:1" ${g.protected?"disabled":""}>Boost ${esc(sel)}</button><button class="ghost" id="kill" ${g.protected?"disabled":""}>Close</button></div>
+ ${S.admin?"":`<p class="empty">Tip: run as administrator (sudo on Linux/macOS) so Overdrive can raise priority above normal.</p>`}`;
+ p.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{opt={...PRE[b.dataset.p]};panel()});
+ p.querySelectorAll("[data-o]").forEach(c=>c.onchange=()=>opt[c.dataset.o]=+c.checked);
+ $("#go").onclick=async()=>{await api("/api/boost",{name:sel,pids:g.pids,options:opt});tick()};
+ $("#kill").onclick=async()=>{if(confirm("Close all "+sel+" processes?")){await api("/api/kill",{name:sel,pids:g.pids});sel=null;pk="";tick()}}}
+$("#rows").onclick=e=>{const r=e.target.closest("tr");if(!r)return;sel=r.dataset.n;if(!S.session)panel();render()};
+$("#q").oninput=e=>{q=e.target.value.toLowerCase();render()};
+document.querySelectorAll("th").forEach(h=>h.onclick=()=>{sort=h.dataset.k;render()});
+tick();setInterval(tick,1500);
+</script></body></html>
